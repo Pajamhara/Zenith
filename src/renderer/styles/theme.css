@@ -1,0 +1,44 @@
+/* Palette Zenith — variante « Ambre solaire » de la famille Constellation / Astra / Atlas.
+   Même structure (fond très sombre teinté, une seule couleur claire d'accent) ;
+   seule la teinte change (orange doré, le soleil à son zénith).
+   Pour ajuster les couleurs, modifie uniquement ce fichier. */
+:root,
+:root[data-theme="dark"] {
+  --bg: #17130e;
+  --sidebar: #1a1611;
+  --surface: #1d1913;
+  --surface-2: #26211a;
+  --border: #302a20;
+  --text: #f3ece2;
+  --muted: #a29686;
+  --accent: #f0a763;
+  --accent-soft: #2e2418;
+  --accent-contrast: #17130e;
+  --logo-bg: #261d12;
+  --money: #f0a763;
+  --success: #4fb98a;
+  --warning: #e5c15a;
+  --danger: #e5736b;
+  --grid: #302a20;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --bg: #faf5ee;
+  --sidebar: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f4ede2;
+  --border: #e8dccb;
+  --text: #2a2118;
+  --muted: #7a6a58;
+  --accent: #c9742a;
+  --accent-soft: #fbeedd;
+  --accent-contrast: #ffffff;
+  --logo-bg: #261d12;
+  --money: #c9742a;
+  --success: #2c9468;
+  --warning: #a8761f;
+  --danger: #cc4f47;
+  --grid: #efe5d6;
+  color-scheme: light;
+}
