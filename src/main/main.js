@@ -48,6 +48,9 @@ const api = {
   },
 
   checkUpdates: () => updater.check({ isManual: true }),
+  updateDownload: () => updater.download(),
+  updateInstall: () => updater.install(),
+  updateOpenPage: () => updater.openPage(),
 
   exportSubscriptionsCsv: async () => {
     const stamp = new Date().toISOString().slice(0, 10);
