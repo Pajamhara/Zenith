@@ -1,10 +1,11 @@
-const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, nativeTheme } = require("electron");
+const { app, BrowserWindow, ipcMain, dialog, Menu, Tray, nativeImage, nativeTheme, Notification } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
 const config = require("./config");
 const db = require("./db");
 const updater = require("./updater");
+const reminders = require("./reminders");
 
 let win = null;
 let tray = null;
@@ -48,6 +49,25 @@ const api = {
   },
 
   checkUpdates: () => updater.check({ isManual: true }),
+  // Rappels : réglages, aperçu des prochains rappels, notification de test
+  getReminderSettings: () => ({ ...reminderSettings(), supported: Notification.isSupported() }),
+  setReminderSettings: (patch) => {
+    config.save({ notifications: { ...reminderSettings(), ...(patch || {}) } });
+    return reminderSettings();
+  },
+  reminderPreview: () => {
+    const s = reminderSettings();
+    const horizon = { ...s, paymentDays: Math.max(s.paymentDays, 14), noticeDays: Math.max(s.noticeDays, 30), trialDays: Math.max(s.trialDays, 14) };
+    const items = reminders.compute({ subs: db.api.reminderCandidates(), today: new Date().toLocaleDateString("sv-SE"), settings: horizon, currency: config.get().currency });
+    return items.map((i) => ({ ...i, inWindow: i.days <= { payment: s.paymentDays, notice: s.noticeDays, commitment: s.noticeDays, trial: s.trialDays }[i.kind], sent: db.api.reminderSent(i.key) }));
+  },
+  testNotification: () => {
+    if (!Notification.isSupported()) return false;
+    sendNotification({ title: "Zenith", body: "Les notifications fonctionnent : tu seras prévenu avant tes prélèvements." });
+    return true;
+  },
+  checkRemindersNow: () => checkReminders(),
+
   updateDownload: () => updater.download(),
   updateInstall: () => updater.install(),
   updateOpenPage: () => updater.openPage(),
@@ -132,6 +152,30 @@ ipcMain.handle("api", (_event, name, ...args) => {
 });
 
 const dbFile = () => path.join(app.getPath("userData"), "zenith.db");
+
+
+/* ---------- Rappels : notifications avant un prélèvement, un préavis ou la fin d'un essai ---------- */
+
+const reminderSettings = () => reminders.normalizeSettings(config.get().notifications);
+
+function sendNotification({ title, body }) {
+  if (!Notification.isSupported()) return;
+  const n = new Notification({ title, body, icon: fs.existsSync(iconFile()) ? iconFile() : undefined });
+  n.on("click", showWindow); // un clic sur la notification ouvre Zenith
+  n.show();
+}
+
+function checkReminders() {
+  try {
+    return reminders.runCheck({
+      subs: db.api.reminderCandidates(), today: new Date().toLocaleDateString("sv-SE"), settings: reminderSettings(),
+      currency: config.get().currency, isSent: db.api.reminderSent, markSent: db.api.markReminderSent, notify: sendNotification,
+    });
+  } catch (e) {
+    console.error("[rappels]", e.message);
+    return { sent: 0, items: [] };
+  }
+}
 
 /* ---------- Fenêtre ---------- */
 
@@ -237,6 +281,9 @@ app.whenReady().then(() => {
   Menu.setApplicationMenu(null);
   createWindow();
   createTray();
+  if (process.platform === "win32") app.setAppUserModelId("com.pajamhara.zenith"); // nécessaire aux notifications Windows
+  setTimeout(checkReminders, 15000);
+  setInterval(checkReminders, 30 * 60 * 1000);
   app.on("activate", showWindow); // clic sur l'icône du Dock (macOS)
 });
 

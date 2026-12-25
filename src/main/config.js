@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const DEFAULTS = {
+  notifications: { enabled: true, paymentDays: 2, noticeDays: 7, trialDays: 3 },
   theme: "dark",
   currency: "EUR",
   windowWidth: 1280,
@@ -21,6 +22,9 @@ function sanitize(patch) {
   if (typeof patch.currency === "string" && /^[A-Z]{3}$/.test(patch.currency)) out.currency = patch.currency;
   for (const k of ["windowWidth", "windowHeight"]) {
     if (Number.isFinite(patch[k]) && patch[k] >= 400) out[k] = Math.round(patch[k]);
+  }
+  if (patch.notifications && typeof patch.notifications === "object") {
+    out.notifications = require("./reminders").normalizeSettings(patch.notifications);
   }
   for (const k of ["closeToTray", "trayHintShown"]) {
     if (typeof patch[k] === "boolean") out[k] = patch[k];

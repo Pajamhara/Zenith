@@ -79,6 +79,16 @@ function migrate() {
     for (const c of DEFAULT_CATEGORIES) ins.run(...c);
     db.pragma("user_version = 1");
   }
+  if (version < 2) {
+    db.exec(`
+      -- Rappels déjà envoyés (une notification par prélèvement, préavis ou fin d'essai)
+      CREATE TABLE reminders_sent (
+        key     TEXT PRIMARY KEY,
+        sent_at TEXT NOT NULL DEFAULT (date('now'))
+      );
+    `);
+    db.pragma("user_version = 2");
+  }
 }
 
 /* ---------- Dates (chaînes AAAA-MM-JJ, heure locale) ---------- */
@@ -315,6 +325,25 @@ const api = {
 
   reactivateSubscription: (id) =>
     db.prepare("UPDATE subscriptions SET status = 'active', ended_date = NULL WHERE id = ?").run(id).changes,
+
+  /* ----- Rappels (notifications) ----- */
+  // Abonnements actifs avec leurs prochaines dates, pour calculer les rappels à envoyer
+  reminderCandidates: (todayArg) => {
+    const today = isDate(todayArg) ? todayArg : localDate();
+    const hist = loadHistory();
+    return db
+      .prepare(SUB_SELECT)
+      .all()
+      .map((s) => enrich(s, hist, today))
+      .filter((s) => s.active)
+      .map((s) => ({ id: s.id, name: s.name, amount: s.amount, next_due: s.next_due, trial_active: s.trial_active, trial_end: s.trial_end,
+        commitment_end: s.commitment_end, notice_days: s.notice_days, notice_deadline: s.notice_deadline, auto_renew: s.auto_renew }));
+  },
+  reminderSent: (key) => !!db.prepare("SELECT 1 FROM reminders_sent WHERE key = ?").get(String(key)),
+  markReminderSent: (key) => {
+    db.prepare("INSERT OR IGNORE INTO reminders_sent (key, sent_at) VALUES (?, ?)").run(String(key), localDate());
+    db.prepare("DELETE FROM reminders_sent WHERE sent_at < date('now', '-400 days')").run(); // ménage des vieux rappels
+  },
 
   /* Tableau de bord : chiffres clés, alertes, prélèvements à venir, coût par catégorie */
   dashboard: () => {

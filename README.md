@@ -14,6 +14,7 @@ Même famille visuelle que Constellation, Astra et Atlas (fond très sombre tein
 - **Abonnements** : recherche, filtres (catégorie, actifs / résiliés), tri, périodicité libre (mensuel, trimestriel, annuel, tous les 2 ans…), moyen de paiement, lien vers le site de gestion, notes, export CSV (Excel).
 - **Historique des tarifs** : un changement de tarif est conservé avec sa date. Les hausses de prix sont repérées (↑ +2 €) et les dépenses passées sont calculées au tarif de l'époque.
 - **Résiliation** : l'abonnement passe dans « Résiliés » et son économie annuelle est comptée.
+- **Notifications** : Zenith te prévient **avant un prélèvement** (2 jours par défaut), **avant la date limite d'un préavis de résiliation** (7 jours) et **avant la fin d'un essai gratuit** (3 jours). Les délais se règlent dans *Réglages*, qui montre aussi les prochains rappels et permet d'envoyer une notification de test. Chaque rappel n'est envoyé qu'une fois ; au-delà de 3 rappels simultanés, un seul récapitulatif. Zenith doit tourner en arrière-plan (icône de la zone de notification, avec « Lancer au démarrage de l'ordinateur » dans son menu).
 - **Échéances** : tous les prélèvements des 12 prochains mois, mois par mois.
 - **Statistiques** : dépenses par mois (payé / prévu), par année, par catégorie, abonnements les plus coûteux.
 - **Sauvegarder / Restaurer** la base en un clic, icône dans la zone de notification (Ouvrir / Lancer au démarrage / Quitter), mises à jour automatiques via GitHub.
@@ -71,7 +72,7 @@ Toute la palette est dans `src/renderer/styles/theme.css` (sombre et clair). Les
 
 ## Idées pour la suite
 
-Notifications Windows avant un prélèvement ou un préavis, factures et contrats joints (PDF), partage d'un abonnement entre plusieurs personnes (part de chacun), devises multiples, détection des doublons ou des abonnements peu utilisés, import CSV depuis un relevé bancaire.
+Factures et contrats joints (PDF), partage d'un abonnement entre plusieurs personnes (part de chacun), devises multiples, détection des doublons ou des abonnements peu utilisés, import CSV depuis un relevé bancaire.
 
 ## Licence
 

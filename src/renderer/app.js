@@ -6,6 +6,7 @@
     ["schedule", "📅", "Échéances"],
     ["stats", "📊", "Statistiques"],
     ["categories", "🏷️", "Catégories"],
+    ["settings", "⚙️", "Réglages"],
   ];
 
   // Données partagées par toutes les pages
